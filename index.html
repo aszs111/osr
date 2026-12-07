@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أُسَر — أنساب الأسر النجدية</title>
+<link rel="icon" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b2a6b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: سجلّ نسّابة هادئ ودقيق
+   IDEA: صفحة «مشجّر» مخطوط: اسم الأسرة عنوانًا، ثم سلسلة «من… من…» تتدرج إلى القبيلة
+   PICTURE: سلسلة النسب نفسها مرسومة درجاتٍ متصلة في كل بطاقة، وأيقونة «أُسَر» في الرأس
+   COLOUR/TYPE: كحلي الأيقونة وذهبها على أبيض، وأحمر خافت للاختلاف؛ خط المركزي وحده
+   LAYOUT: رأس كحلي ممتد، شريط بحث ثابت، قائمة بطاقات، ولوحة تفاصيل جانبية تصير صفحة على الجوال */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0d1330);--card:light-dark(#fff,#141c42);--ink:light-dark(#141a33,#eef0fa);--mute:light-dark(#5d6380,#a7adcc);--line:light-dark(#e4e1d6,#263064);--navy:#1b2a6b;--gold:light-dark(#a8802c,#d9b55f);--diff:light-dark(#b3261e,#ff8a80);--ok:light-dark(#2e6b3a,#8fd19e);--chip:light-dark(#f2efe4,#1d2654)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 "Markazi Text",serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;padding:18px max(4vw,14px) 0;background-image:radial-gradient(circle at 15% 0,#2d3f93 0,transparent 55%)}
+.top{display:flex;align-items:center;gap:14px;max-width:1240px;margin:auto}
+.top img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 2px #d9b55f}
+.logo{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+#about-btn{background:none;border:0;color:#f0d28a;font-size:13px;cursor:pointer;padding:2px 4px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.about h3{font-size:22px;margin:16px 0 4px;color:var(--gold)}.about p,.about li{font-size:17px;line-height:1.7}.about ul{padding-inline-start:20px;margin:4px 0}
+.mailbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--chip);border-radius:12px;padding:10px 14px;margin-top:8px}
+.mailbox a{font-size:19px;color:var(--navy);font-weight:600;direction:ltr}
+:root[data-theme=dark] .mailbox a{color:#f0d28a}
+.mailbox button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer;font-size:15px}
+.top h1{margin:0;font-size:46px;line-height:1;font-weight:700}
+.top p{margin:2px 0 0;color:#cfd5f3;font-size:19px}
+.stats{margin-inline-start:auto;display:flex;gap:18px;flex-wrap:wrap}
+.stats b{display:block;font-size:30px;line-height:1;color:#f0d28a}.stats span{font-size:16px;color:#cfd5f3}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:#dfe3f8;text-decoration:none;padding:8px 14px;border-radius:10px 10px 0 0;white-space:nowrap;font-size:19px}
+nav a.on{background:var(--bg);color:var(--ink);font-weight:600}
+@media(max-width:600px){.stats{display:none}.top h1{font-size:30px}.top img{width:42px;height:42px}.top p{font-size:15px;line-height:1.35}header{padding-top:12px}nav{margin-top:8px;gap:0}nav a{padding:6px 10px;font-size:17px}body{font-size:17px}}
+</style>
+<header>
+  <div class="top">
+    <div class="logo"><img src="icons/icon-192.png" alt=""><button id="about-btn">نبذة عن التطبيق</button></div>
+    <div><h1>أُسَر</h1><p>أنساب الأسر النجدية كما وردت في كتب الأنساب، مع المقارنة بينها</p></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav id="nav">
+    <a href="#search">الأسر</a><a href="#tribes">القبائل</a><a href="#bios">التراجم</a><a href="#diffs">الاختلافات</a><a href="#sources">المصادر</a>
+  </nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:16px max(4vw,14px) 60px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px}
+.bar input,.bar select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:4px 10px;font-size:17px}
+.bar input:focus,.bar select:focus{outline:2px solid var(--gold);outline-offset:1px}
+@media(max-width:760px){.bar{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bar input{grid-column:1/-1;font-size:16px}.bar select{font-size:15px;padding:2px 6px}}
+.count{color:var(--mute);font-size:15px;margin:4px 2px 10px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.fam{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:start;transition:border-color .15s}
+.fam:hover,.fam:focus-visible{border-color:var(--gold);outline:none}
+.fam h3{margin:0;font-size:23px;line-height:1.1;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.fam h3 small{font-size:17px;color:var(--mute);font-weight:400}
+.chain{display:flex;flex-wrap:wrap;gap:2px 0;font-size:16px;color:var(--mute);margin-top:4px}
+.chain span+span::before{content:"←";margin:0 5px;color:var(--gold)}
+.chain span:last-child{color:var(--ink);font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{background:var(--chip);border-radius:999px;padding:0 9px;font-size:14px;white-space:nowrap}
+.tag.d{background:color-mix(in srgb,var(--diff) 14%,transparent);color:var(--diff);font-weight:600}
+.tag.k{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.more{display:block;margin:16px auto;min-height:44px;padding:0 24px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+</style>
+<main>
+  <section id="v-search">
+    <div class="bar">
+      <input id="q" type="search" placeholder="ابحث باسم الأسرة أو الفخذ أو القبيلة…" autocomplete="off">
+      <select id="ft"><option value="">كل القبائل</option></select>
+      <select id="fp"><option value="">كل البلدان</option></select>
+      <select id="fs"><option value="">كل المصادر</option></select>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="list" id="list"></div>
+    <button class="more" id="more" hidden>عرض المزيد</button>
+  </section>
+
+<style>
+.tree{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tr h3{margin:0 0 6px;font-size:23px;display:flex;justify-content:space-between;align-items:baseline}
+.tr h3 small{font-size:17px;color:var(--mute)}
+.br{display:flex;flex-wrap:wrap;gap:6px}
+.br button{border:0;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:15px;cursor:pointer;min-height:34px}
+.br button:hover{background:color-mix(in srgb,var(--gold) 25%,var(--chip))}
+.br button i{font-style:normal;color:var(--mute);margin-inline-start:4px}
+</style>
+  <section id="v-tribes" hidden>
+    <p class="count">القبائل مرتبة بعدد أسرها، وتحت كل قبيلة فروعها كما في سلاسل النسب. اضغط فرعًا لعرض أسره.</p>
+    <div class="tree" id="tree"></div>
+  </section>
+
+<style>
+.bl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.bio{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;border-inline-start:4px solid var(--gold)}
+.bio.w{border-inline-start-color:#b5487a}
+.bio h3{margin:0;font-size:20px;line-height:1.15}
+.bio .d{color:var(--mute);font-size:15px}
+.btext{white-space:pre-line;font-size:18px;line-height:1.7}
+.fam-link{border:0;background:var(--chip);border-radius:999px;padding:0 12px;cursor:pointer;font-size:17px;min-height:34px}
+</style>
+  <section id="v-bios" hidden>
+    <div class="bar" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+      <input id="bq" type="search" placeholder="ابحث باسم الشخص أو الأسرة أو البلد…" autocomplete="off">
+      <select id="bs"><option value="">كل المصادر</option><option value="ulama">علماء نجد (البسام)</option><option value="buraydah">معجم أسر بريدة (العبودي)</option></select>
+    </div>
+    <div class="seg" id="bseg"></div>
+    <p class="count" id="bcount"></p>
+    <div class="bl" id="blist"></div>
+    <button class="more" id="bmore" hidden>عرض المزيد</button>
+    <p class="count">التصنيف آلي بحسب ما ورد في نص الترجمة من ألفاظ (إمارة، تجارة، وقف، كرم…)، فقد تقع الترجمة في أكثر من تصنيف. وكل علماء كتاب البسام في تصنيف «علماء».</p>
+  </section>
+
+<style>
+.dl{display:grid;gap:10px}
+.dr{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--diff);border-radius:12px;padding:10px 14px;cursor:pointer}
+.dr.f{border-inline-start-color:var(--gold)}
+.dr h3{margin:0;font-size:21px}
+.dr table{width:100%;border-collapse:collapse;font-size:16px;margin-top:4px}
+.dr td{padding:2px 6px;border-top:1px solid var(--line);vertical-align:top}
+.dr td:first-child{color:var(--mute);width:34%}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 12px;min-height:38px;cursor:pointer;font-size:15px}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+</style>
+  <section id="v-diffs" hidden>
+    <p class="count">أسر وردت في أكثر من مصدر بالاسم والبلد نفسيهما، ونسبتها المصادر نسبة مختلفة. المطابقة آلية؛ فراجع النص في المصدر قبل الحكم.</p>
+    <div class="seg" id="dseg"></div>
+    <div class="dl" id="dlist"></div>
+    <button class="more" id="dmore" hidden>عرض المزيد</button>
+  </section>
+
+<style>
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.src{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:5px solid var(--gold)}
+.src h3{margin:0;font-size:22px;line-height:1.15}.src p{margin:4px 0;color:var(--mute);font-size:16px}
+.src b{font-size:28px;color:var(--gold)}
+.src .st{font-size:16px}
+.how{max-width:760px;margin-top:22px}.how h3{font-size:23px;margin:0 0 6px}.how p{margin:0 0 10px}
+</style>
+  <section id="v-sources" hidden>
+    <div class="srcs" id="srcs"></div>
+    <div class="how">
+      <h3>طريقة العمل</h3>
+      <p>استُخرجت الأسر من كل كتاب مع اسمها وبلدها وسلسلة نسبها كما وردت («من… من…»)، ورقم الصفحة. ثم جُمعت المداخل المتفقة في الاسم والبلد من الكتب المختلفة في بطاقة واحدة، وقورنت سلاسل نسبها: فإن انتهت إلى قبيلتين مختلفتين فهو «اختلاف في القبيلة»، وإن اتفقت القبيلة واختلف الفخذ فهو «اختلاف في الفخذ».</p>
+      <p>الضبط بالشكل لا يوضع إلا حيث نصّ عليه المؤلف بالكلام (بضم كذا وفتح كذا، أو بالتصغير)، أو ورد مشكولًا في نص أصلي غير مصوّر، ويُعرض نص المؤلف بجانب الاسم.</p>
+      <p>المطابقة آلية، ونص «الجمهرة» مستخرج من صور الصفحات، فقد يقع فيه تصحيف؛ والمرجع عند الشك هو الصفحة المذكورة في الكتاب.</p>
+    </div>
+  </section>
+</main>
+
+<style>
+dialog{border:0;padding:0;width:min(760px,100vw);max-height:92vh;border-radius:18px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0a0f2bb3}
+.dh{background:var(--navy);color:#fff;padding:16px 20px;display:flex;align-items:start;gap:10px;position:sticky;top:0}
+.dh h2{margin:0;font-size:30px;line-height:1.1}.dh p{margin:4px 0 0;color:#cfd5f3;font-size:15px}
+.x{margin-inline-start:auto;background:#ffffff22;border:0;color:#fff;width:44px;height:44px;border-radius:50%;font-size:26px;cursor:pointer;flex:none}
+.db{padding:14px 20px 24px}
+.verdict{padding:8px 12px;border-radius:10px;margin-bottom:12px;font-weight:600}
+.verdict.d{background:color-mix(in srgb,var(--diff) 12%,transparent);color:var(--diff)}
+.verdict.k{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.ent{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.ent h4{margin:0;font-size:17px;color:var(--gold);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ent h4 span{color:var(--mute);font-weight:400}
+.steps{display:flex;flex-direction:column;margin:8px 0 4px;padding:0;list-style:none}
+.steps li{position:relative;padding-inline-start:22px;font-size:18px;line-height:1.35}
+.steps li::before{content:"";position:absolute;inset-inline-start:5px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:9px;top:1.1em;bottom:-.45em;width:1px;background:var(--gold)}
+.steps li:last-child{font-weight:700}
+.steps li.x2{color:var(--diff)}
+.dabt{font-size:15px;background:var(--chip);border-radius:8px;padding:2px 10px;margin:4px 0;display:inline-block}
+.note{font-size:16px;color:var(--mute);white-space:pre-line;margin-top:6px;max-height:9.5em;overflow:auto}
+@media(max-width:600px){dialog{width:100vw;max-height:100vh;height:100vh;border-radius:0}}
+dialog{overflow:auto;-webkit-user-select:text;user-select:text}
+.db{padding-bottom:20px}
+.rbar{position:sticky;bottom:0;padding:6px 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line)}
+.rbar button{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:20px;cursor:pointer;padding:0 12px}
+.rbar #rplay{background:var(--navy);color:#fff;border-color:var(--navy)}
+.rbar #rspd{min-width:2ch;text-align:center;font-size:22px;font-weight:700}
+.rbar .sp{flex:1}
+.rmain,.rshare{display:flex;align-items:center;gap:6px}
+.rshare[hidden],.rmain[hidden]{display:none}
+.rshare a{flex:1;text-align:center;min-height:44px;line-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}
+.rbar button{min-width:40px;min-height:40px}
+.rbar #rcopy,.rbar #rshare{font-size:16px}
+.toast{position:sticky;bottom:62px;margin:0 auto;width:max-content;background:var(--navy);color:#fff;padding:6px 16px;border-radius:999px;font-size:18px}
+.reading .db{cursor:pointer}
+</style>
+<dialog id="dlg"><div class="dh"><div><h2 id="dt"></h2><p id="ds"></p></div><button class="x" id="dx" aria-label="إغلاق">×</button></div><div class="db" id="dbody"></div>
+<div class="rbar" id="rbar">
+  <div class="rmain" id="rmain">
+    <button id="rplay" aria-label="تشغيل التمرير">▶</button>
+    <button id="rslow" aria-label="أبطأ">−</button><span id="rspd">٣</span><button id="rfast" aria-label="أسرع">+</button>
+    <span class="sp"></span>
+    <button id="rcopy">نسخ</button><button id="rshare">مشاركة</button>
+  </div>
+  <div class="rshare" id="smenu" hidden>
+    <a id="sh-wa" target="_blank" rel="noopener">واتساب</a><a id="sh-tg" target="_blank" rel="noopener">تيليجرام</a><a id="sh-x" target="_blank" rel="noopener">X</a><a id="sh-mail" target="_blank" rel="noopener">البريد</a><button id="sh-close" aria-label="رجوع">✕</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const nrm=s=>String(s||'').replace(/[ؐ-ًؚ-ٰٟـ]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+let D,S={},E=[],G=[],shown=60,dshown=40,dkind='';
+const chainHtml=c=>`<div class="chain">${c.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+const VERD={tribe:['اختلاف في القبيلة','d'],branch:['اختلاف في الفخذ أو البطن','d'],agree:['اتفقت المصادر','k'],match:['وردت في أكثر من مصدر، وأحدها لا يذكر النسب','k'],maybe:['اختلاف محتمل: البلد مختلف داخل المنطقة، فقد تكونان أسرتين','d']};
+
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$('#list').innerHTML='<div class="empty">تعذر تحميل البيانات.</div>'});
+
+function init(){
+  D.sources.forEach(s=>S[s.id]=s);
+  E=D.entries.map(a=>({id:a[0],src:a[1],name:a[2],alias:a[3],places:a[4],chain:a[5],note:a[6],page:a[7],dabt:a[8]||''}));
+  const byId=Object.fromEntries(E.map(e=>[e.id,e]));
+  G=D.groups.map(g=>{const es=g.ids.map(i=>byId[i]);const tribes=[...new Set(es.map(e=>e.chain.at(-1)).filter(Boolean))];
+    const places=[...new Set(es.flatMap(e=>e.places))];const srcs=[...new Set(es.map(e=>e.src))];
+    return {...g,es,tribes,places,srcs,hay:nrm([g.name,...es.map(e=>e.alias),...es.flatMap(e=>e.chain)].join(' '))}});
+  const nf=n=>n.toLocaleString('ar-SA');
+  $('#stats').innerHTML=[[G.length,'أسرة'],[D.sources.length,'مصادر'],[G.filter(g=>g.v==='tribe'||g.v==='branch').length,'اختلافًا']].map(([n,l])=>`<div><b>${nf(n)}</b><span>${l}</span></div>`).join('');
+  const cnt=(arr)=>{const m={};arr.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  $('#ft').insertAdjacentHTML('beforeend',cnt(G.flatMap(g=>g.tribes)).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${nf(n)})</option>`).join(''));
+  $('#fp').insertAdjacentHTML('beforeend',cnt(G.flatMap(g=>g.places)).filter(x=>x[1]>2).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${nf(n)})</option>`).join(''));
+  $('#fs').insertAdjacentHTML('beforeend',D.sources.map(s=>`<option value="${esc(s.id)}">${esc(s.short||s.title)}</option>`).join(''));
+  ['q','ft','fp','fs'].forEach(i=>$('#'+i).addEventListener('input',()=>{shown=60;render()}));
+  $('#more').onclick=()=>{shown+=60;render()};
+  $('#dmore').onclick=()=>{dshown+=40;renderDiffs()};
+  $('#dx').onclick=()=>$('#dlg').close();
+  $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').close()});
+  document.addEventListener('click',e=>{const bb=e.target.closest('[data-b]');if(bb){openB(+bb.dataset.b);return}const c=e.target.closest('[data-g]');if(c)openG(+c.dataset.g);const b=e.target.closest('[data-br]');if(b){$('#q').value=b.dataset.br;$('#ft').value=b.dataset.t;location.hash='search';render()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'){const bb=e.target.closest('[data-b]');if(bb){openB(+bb.dataset.b);return}const c=e.target.closest('[data-g]');if(c)openG(+c.dataset.g)}});
+  render();renderTree();renderDiffs();renderSources();route();addEventListener('hashchange',route);setTimeout(loadBios,800);
+}
+let BIOS=null,bcat='',bshown=60;const BCATS=['قادة وأمراء','وجهاء ومحسنون','تجار','علماء','نساء'];
+function loadBios(){if(BIOS)return;BIOS=[];$('#bcount').textContent='جارٍ تحميل التراجم…';
+  fetch('bios.json').then(r=>r.json()).then(d=>{BIOS=d.map(b=>({...b,hay:nrm([b.name,b.family,b.text.slice(0,400)].join(' '))}));
+    ['bq','bs'].forEach(i=>$('#'+i).addEventListener('input',()=>{bshown=60;renderBios()}));$('#bmore').onclick=()=>{bshown+=60;renderBios()};renderBios()})
+  .catch(()=>{$('#bcount').textContent='تعذر تحميل التراجم.'})}
+function renderBios(){const q=nrm($('#bq').value),s=$('#bs').value;
+  const base=BIOS.filter(b=>(!s||b.src===s)&&(!q||b.hay.includes(q)));
+  $('#bseg').innerHTML=[['','الكل',base.length],...BCATS.map(c=>[c,c,base.filter(b=>b.cats.includes(c)).length])].map(([k,l,n])=>`<button class="${k===bcat?'on':''}" data-c="${esc(k)}">${esc(l)} (${n.toLocaleString('ar-SA')})</button>`).join('');
+  $('#bseg').querySelectorAll('button').forEach(b=>b.onclick=()=>{bcat=b.dataset.c;bshown=60;renderBios()});
+  const r=base.filter(b=>!bcat||b.cats.includes(bcat));
+  $('#bcount').textContent=`${r.length.toLocaleString('ar-SA')} ترجمة`;
+  $('#blist').innerHTML=r.slice(0,bshown).map(b=>`<div class="bio ${b.cats.includes('نساء')?'w':''}" tabindex="0" data-b="${b.id}"><h3>${esc(b.name)}</h3><div class="d">${esc(b.dates||'')}${b.family?` · أسرة ${esc(b.family)}`:''}</div><div class="meta">${b.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}<span class="tag">${b.src==='ulama'?'البسام':'العبودي'} ${esc(b.page)}</span>${b.kind?`<span class="tag">${esc(b.kind)}</span>`:''}</div></div>`).join('')||'<div class="empty">لا نتائج.</div>';
+  $('#bmore').hidden=r.length<=bshown}
+function openB(id){const b=BIOS[id];$('#dt').textContent=b.name;$('#ds').textContent=[b.dates,b.family&&('أسرة '+b.family),(b.src==='ulama'?'علماء نجد للبسام ':'معجم أسر بريدة للعبودي ')+b.page].filter(Boolean).join(' · ');
+  const fk=b.fk&&G.find(g=>g.es.some(e=>keyOf(e.name)===b.fk));
+  $('#dbody').innerHTML=`<div class="meta" style="margin-bottom:10px">${b.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${fk?`<button class="fam-link" data-g="${fk.i}">بطاقة أسرة ${esc(fk.name)}</button>`:''}</div><div class="btext">${esc(b.text)}</div><p class="count">مقتطف من أول الترجمة كما في المصدر؛ والنص كاملًا في الصفحة المذكورة.</p>`;
+  if(!$('#dlg').open)$('#dlg').showModal();
+  prepReader(b.name+(b.dates?' ('+b.dates+')':''),b.text+'\n\nالمصدر: '+(b.src==='ulama'?'علماء نجد خلال ثمانية قرون للبسام ':'معجم أسر بريدة للعبودي ')+b.page)}
+const keyOf=n=>{let s=nrm(n).replace(/[^\u0621-\u064A ]/g,'');if(s.startsWith('ال '))s=s.slice(3);if(s.startsWith('ابو '))s='ابا '+s.slice(4);if(s.startsWith('ال')&&s.length>4)s=s.slice(2);return s.replace(/ /g,'')};
+// ===== القراءة: تمرير تلقائي وسرعة ونسخ ومشاركة =====
+const SPEEDS=[8,12,16,22,30,40,52,66,84],AN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+let spd=2;try{const v=+localStorage.getItem('osar-speed');if(v>=0&&v<SPEEDS.length)spd=v}catch(e){}
+let playing=false,lastT=0,acc=0,raf=0,shareText='',shareTitle='';
+const dlg=$('#dlg');
+function setSpd(){$('#rspd').textContent=AN(spd+1);try{localStorage.setItem('osar-speed',spd)}catch(e){}}
+function step(t){if(!playing)return;const dt=lastT?(t-lastT)/1000:0;lastT=t;acc+=SPEEDS[spd]*dt;const px=Math.floor(acc);if(px>=1){dlg.scrollTop+=px;acc-=px}
+  if(dlg.scrollTop+dlg.clientHeight>=dlg.scrollHeight-2){pause();return}raf=requestAnimationFrame(step)}
+function play(){if(dlg.scrollHeight<=dlg.clientHeight+40)return;playing=true;lastT=0;acc=0;$('#rplay').textContent='⏸';$('#rplay').setAttribute('aria-label','إيقاف التمرير');dlg.classList.add('reading');cancelAnimationFrame(raf);raf=requestAnimationFrame(step)}
+function pause(){playing=false;cancelAnimationFrame(raf);$('#rplay').textContent='▶';$('#rplay').setAttribute('aria-label','تشغيل التمرير')}
+function toggle(){playing?pause():play()}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,1800)}
+function prepReader(title,text){shareTitle=title;shareText=text;pause();shareRow(false);dlg.scrollTop=0;setSpd();
+  $('#rbar').style.display='';
+  const long=text.length>600;setTimeout(()=>{if(dlg.open&&long&&dlg.scrollHeight>dlg.clientHeight+200)play()},1500)}
+async function copyText(){const t=shareTitle+'\n\n'+shareText;
+  try{await navigator.clipboard.writeText(t);toast('نُسخ النص')}catch(e){const ta=document.createElement('textarea');ta.value=t;dlg.appendChild(ta);ta.select();try{document.execCommand('copy');toast('نُسخ النص')}catch(_){toast('تعذر النسخ؛ حدد النص وانسخه يدويًا')}ta.remove()}}
+function shareLinks(){const body=(shareTitle+'\n\n'+shareText).slice(0,1500)+(shareText.length>1400?'…':'')+'\n\n— من تطبيق «أُسَر»';const e=encodeURIComponent;
+  $('#sh-wa').href='https://wa.me/?text='+e(body);$('#sh-tg').href='https://t.me/share/url?url='+e(' ')+'&text='+e(body);
+  $('#sh-x').href='https://x.com/intent/post?text='+e(body.slice(0,260));$('#sh-mail').href='mailto:?subject='+e(shareTitle)+'&body='+e(body)}
+$('#rplay').onclick=e=>{e.stopPropagation();toggle()};
+$('#rfast').onclick=e=>{e.stopPropagation();if(spd<SPEEDS.length-1)spd++;setSpd()};
+$('#rslow').onclick=e=>{e.stopPropagation();if(spd>0)spd--;setSpd()};
+$('#rcopy').onclick=e=>{e.stopPropagation();copyText()};
+function shareRow(on){$('#smenu').hidden=!on;$('#rmain').hidden=on}
+$('#sh-close').onclick=e=>{e.stopPropagation();shareRow(false)};
+document.querySelectorAll('#smenu a').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>shareRow(false),300)));
+$('#rshare').onclick=async e=>{e.stopPropagation();pause();
+  if(navigator.share){try{await navigator.share({title:shareTitle,text:shareTitle+'\n\n'+shareText});return}catch(err){if(err&&err.name==='AbortError')return}}
+  shareLinks();shareRow(true)};
+$('#dbody').addEventListener('click',e=>{if(e.target.closest('[data-g],[data-b],a,button'))return;const s=getSelection();if(s&&String(s).trim())return;shareRow(false);toggle()});
+['wheel','touchmove'].forEach(ev=>dlg.addEventListener(ev,()=>{if(playing)pause();if(!$('#smenu').hidden)shareRow(false)},{passive:true}));
+dlg.addEventListener('close',pause);
+function openAbout(){if(!D)return;const n={};E.forEach(e=>n[e.src]=(n[e.src]||0)+1);
+  $('#dt').textContent='نبذة عن التطبيق';$('#ds').textContent='أُسَر — أنساب الأسر النجدية';
+  $('#dbody').innerHTML=`<div class="about">
+  <p>«أُسَر» تطبيق يجمع أنساب الأسر المتحضرة في نجد كما وردت في كتب الأنساب والتراجم، فيستخرج من كل كتاب اسم الأسرة وبلدها وسلسلة نسبها (من الفخذ إلى القبيلة) ونبذة عنها، مع رقم الصفحة في المصدر، ثم يقارن بين الكتب ويرصد ما بينها من اتفاق واختلاف.</p>
+  <h3>ما فيه</h3>
+  <ul>
+   <li><b>الأسر:</b> بحث بالاسم أو الفخذ أو القبيلة، وتصفية بالقبيلة والبلد والمصدر. وفي بطاقة كل أسرة ما قاله كل كتاب عنها.</li>
+   <li><b>القبائل:</b> شجرة القبائل وفروعها كما جاءت في سلاسل النسب.</li>
+   <li><b>التراجم:</b> تراجم القادة والأمراء، والوجهاء والمحسنين، والتجار، والعلماء، والنساء ذوات الأثر.</li>
+   <li><b>الاختلافات:</b> الأسر التي نسبتها الكتب نسبة مختلفة في القبيلة أو الفخذ.</li>
+   <li><b>الضبط بالشكل:</b> يُضبط اسم الأسرة حيث نصّ المؤلف على ضبطه بالكلام، وتُعرض عبارته بجانب الاسم.</li>
+  </ul>
+  <h3>المصادر</h3>
+  <ul>${D.sources.map(s=>`<li>${esc(s.title)} — ${esc(s.author)} (${(n[s.id]||0).toLocaleString('ar-SA')} مدخل)</li>`).join('')}</ul>
+  <h3>تنبيه</h3>
+  <p>استُخرجت المعلومات آليًا، وبعض الكتب مصوّرة استُخرج نصها بالتعرف الضوئي فقد يقع فيه تصحيف، والمطابقة بين الكتب آلية كذلك. فالمرجع عند الشك هو الكتاب نفسه في الصفحة المذكورة. والتطبيق يعرض أقوال المؤلفين ولا يرجّح بينها.</p>
+  <h3>للمراسلة والاستدراكات والاقتراحات</h3>
+  <div class="mailbox"><a href="mailto:Muslm111@gmail.com">Muslm111@gmail.com</a><button id="mail-copy">نسخ العنوان</button></div>
+  </div>`;
+  $('#mail-copy').onclick=async ev=>{ev.stopPropagation();try{await navigator.clipboard.writeText('Muslm111@gmail.com');toast('نُسخ العنوان')}catch(e){toast('Muslm111@gmail.com')}};
+  if(!$('#dlg').open)$('#dlg').showModal();
+  prepReader('نبذة عن تطبيق «أُسَر»',$('#dbody').innerText)}
+$('#about-btn').onclick=openAbout;
+function route(){const v=(location.hash.slice(1)||'search');if(v==='bios')loadBios();['search','tribes','bios','diffs','sources'].forEach(k=>$('#v-'+k).hidden=k!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));}
+function card(g){const e=g.es[0];const v=g.v&&VERD[g.v];
+  return `<div class="fam" tabindex="0" data-g="${g.i}"><h3>${esc(g.name)}${e.alias?`<small>(${esc(e.alias)})</small>`:''}</h3>${chainHtml(e.chain)}
+  <div class="meta">${g.places.slice(0,4).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}${g.places.length>4?`<span class="tag">+${g.places.length-4}</span>`:''}
+  ${g.srcs.length>1?`<span class="tag">${g.srcs.length} مصادر</span>`:`<span class="tag">${esc(S[g.srcs[0]].short)}</span>`}${g.v==='tribe'||g.v==='branch'?`<span class="tag d">${v[0]}</span>`:''}</div></div>`}
+function filt(){const q=nrm($('#q').value),t=$('#ft').value,p=$('#fp').value,s=$('#fs').value;
+  let r=G.filter(g=>(!t||g.tribes.includes(t))&&(!p||g.places.includes(p))&&(!s||g.srcs.includes(s))&&(!q||g.hay.includes(q)));
+  if(q){const qk=q.replace(/^ال\s?/,'');r.sort((a,b)=>(nrm(b.name).replace(/^ال\s?/,'')===qk)-(nrm(a.name).replace(/^ال\s?/,'')===qk))}
+  return r}
+function render(){const r=filt();$('#count').textContent=`${r.length.toLocaleString('ar-SA')} أسرة`;
+  $('#list').innerHTML=r.length?r.slice(0,shown).map(card).join(''):'<div class="empty">لا نتائج. جرّب اسمًا أقصر أو أزل أحد المرشحات.</div>';
+  $('#more').hidden=r.length<=shown}
+function renderTree(){const T={};
+  G.forEach(g=>g.es.forEach(e=>{const c=e.chain;if(!c.length)return;const t=c.at(-1);(T[t]??={n:new Set(),b:{}}).n.add(g.i);if(c.length>1){const b=c.at(-2);(T[t].b[b]??=new Set()).add(g.i)}}));
+  $('#tree').innerHTML=Object.entries(T).sort((a,b)=>b[1].n.size-a[1].n.size).map(([t,o])=>`<div class="tr"><h3>${esc(t)}<small>${o.n.size.toLocaleString('ar-SA')} أسرة</small></h3><div class="br">${Object.entries(o.b).sort((a,b)=>b[1].size-a[1].size).map(([b,s])=>`<button data-br="${esc(b)}" data-t="${esc(t)}">${esc(b)}<i>${s.size}</i></button>`).join('')}</div></div>`).join('')}
+function renderDiffs(){const all=G.filter(g=>g.v==='tribe'||g.v==='branch'||g.v==='maybe');const ag=G.filter(g=>g.v==='agree').length;
+  const kinds=[['','الكل',all.length],['tribe','في القبيلة',all.filter(g=>g.v==='tribe').length],['branch','في الفخذ',all.filter(g=>g.v==='branch').length],['maybe','محتمل',all.filter(g=>g.v==='maybe').length]];
+  $('#dseg').innerHTML=kinds.map(([k,l,n])=>`<button class="${k===dkind?'on':''}" data-k="${k}">${l} (${n.toLocaleString('ar-SA')})</button>`).join('')+`<span class="count">واتفقت المصادر في ${ag.toLocaleString('ar-SA')} أسرة</span>`;
+  $('#dseg').querySelectorAll('button').forEach(b=>b.onclick=()=>{dkind=b.dataset.k;dshown=40;renderDiffs()});
+  const r=all.filter(g=>!dkind||g.v===dkind);
+  $('#dlist').innerHTML=r.slice(0,dshown).map(g=>`<div class="dr ${g.v==='branch'?'f':''}" data-g="${g.i}" tabindex="0"><h3>${esc(g.name)} <span class="tag ${g.v==='tribe'?'d':''}">${VERD[g.v][0]}</span></h3><table>${g.es.map(e=>`<tr><td>${esc(S[e.src].short)}${e.page?` ص ${e.page}`:''}</td><td>${esc(e.chain.join(' ← '))||'—'}</td></tr>`).join('')}</table></div>`).join('')||'<div class="empty">لا اختلافات.</div>';
+  $('#dmore').hidden=r.length<=dshown}
+function renderSources(){const n={};E.forEach(e=>n[e.src]=(n[e.src]||0)+1);
+  $('#srcs').innerHTML=D.sources.map(s=>`<div class="src"><h3>${esc(s.title)}</h3><p>${esc(s.author)}${s.year?` — ${esc(s.year)}`:''}</p><b>${(n[s.id]||0).toLocaleString('ar-SA')}</b> مدخل<p class="st">${esc(s.status||'')}</p></div>`).join('')}
+function openG(i){const g=G[i];$('#dt').textContent=g.name;
+  $('#ds').textContent=`${g.places.join('، ')||'—'} · ${g.srcs.map(s=>S[s].short).join('، ')}`;
+  const v=g.v&&VERD[g.v];const tops=g.tribes;
+  $('#dbody').innerHTML=(v&&g.srcs.length>1?`<div class="verdict ${v[1]}">${v[0]}${g.v==='tribe'?': '+tops.map(esc).join(' / '):''}</div>`:'')+
+   g.es.map(e=>`<div class="ent"><h4>${esc(S[e.src].title)}<span>${e.page?'ص '+esc(e.page):''}</span></h4>
+   ${e.dabt?`<div class="dabt">${esc(e.dabt)}</div>`:''}
+   ${e.alias?`<div>ويقال لهم: ${esc(e.alias)}</div>`:''}${e.places.length?`<div>في: ${e.places.map(esc).join('، ')}</div>`:''}
+   <ol class="steps">${e.chain.map(c=>`<li class="${g.v==='tribe'&&c===e.chain.at(-1)?'x2':''}">${esc(c)}</li>`).join('')}</ol>
+   ${e.note?`<div class="note">${esc(e.note)}</div>`:''}</div>`).join('')+relBios(g);
+  if(!$('#dlg').open)$('#dlg').showModal();
+  prepReader(g.name,g.es.map(e=>`${S[e.src].title}${e.page?' (ص '+e.page+')':''}:\n${e.places.length?'في: '+e.places.join('، ')+'\n':''}${e.chain.length?'النسب: '+e.chain.join(' ← ')+'\n':''}${e.dabt?e.dabt+'\n':''}${e.note||''}`).join('\n\n'))}
+function relBios(g){if(!BIOS||!BIOS.length)return '<p class="count"><a href="#bios">التراجم</a> تُحمَّل عند فتح قسمها، ثم تظهر هنا تراجم رجال الأسرة ونسائها.</p>';
+  const ks=new Set(g.es.map(e=>keyOf(e.name)));const r=BIOS.filter(b=>b.fk&&ks.has(b.fk));if(!r.length)return '';
+  return `<h3 style="margin:14px 0 6px;font-size:24px">من تراجم الأسرة (${r.length})</h3><div class="bl">${r.slice(0,30).map(b=>`<div class="bio ${b.cats.includes('نساء')?'w':''}" data-b="${b.id}" tabindex="0"><h3>${esc(b.name)}</h3><div class="d">${esc(b.dates||'')}</div><div class="meta">${b.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div></div>`).join('')}</div>`}
+}
+</script>
+</body>
+</html>
