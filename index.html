@@ -27,6 +27,17 @@ button,input,select{font:inherit;color:inherit}
 </style>
 </head>
 <body>
+<div id="splash" style="position:fixed;inset:0;z-index:9999;background:#fbfaf7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s">
+  <img src="icons/icon-512.png" alt="" style="width:min(56vw,260px);height:auto;border-radius:50%;box-shadow:0 10px 40px #1b2a6b40">
+  <div style="font:700 44px/1 'Markazi Text',serif;color:#1b2a6b">أُسَر</div>
+  <div style="font:400 18px/1.4 'Markazi Text',serif;color:#5d6380">أنساب الأسر النجدية</div>
+</div>
+<script>
+(function(){var s=document.getElementById('splash');var emb=false;try{emb=window.top!==window}catch(e){emb=true}
+  if(emb){s.remove();return}
+  var wait=Math.max(0,4000-(performance.now?performance.now():0));
+  setTimeout(function(){s.style.opacity='0';setTimeout(function(){s.remove()},500)},wait)})();
+</script>
 <style>
 header{background:var(--navy);color:#fff;padding:18px max(4vw,14px) 0;background-image:radial-gradient(circle at 15% 0,#2d3f93 0,transparent 55%)}
 .top{display:flex;align-items:center;gap:14px;max-width:1240px;margin:auto}
@@ -264,7 +275,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;c
   document.getElementById(ios?'tip-ios':android?'tip-android':'tip-desk').open=true;
   document.getElementById('tip-close').onclick=()=>{try{if(document.getElementById('tip-never').checked)localStorage.setItem('osar-tip-never','1')}catch(e){}tip.close()};
   document.getElementById('tip-install').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();const r=await deferredPrompt.userChoice;deferredPrompt=null;if(r&&r.outcome==='accepted'){try{localStorage.setItem('osar-tip-never','1')}catch(e){}tip.close()}};
-  setTimeout(()=>{try{tip.showModal()}catch(e){}},700)})();
+  setTimeout(()=>{try{tip.showModal()}catch(e){}},Math.max(700,4600-performance.now()))})();
 if('serviceWorker' in navigator){try{if(window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$('#list').innerHTML='<div class="empty">تعذر تحميل البيانات.</div>'});
 
