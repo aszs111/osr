@@ -8,6 +8,8 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1b2a6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أُسَر">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@400;500;600;700&display=swap">
 <style>
@@ -202,6 +204,31 @@ dialog{overflow:auto;-webkit-user-select:text;user-select:text}
 .toast{position:sticky;bottom:62px;margin:0 auto;width:max-content;background:var(--navy);color:#fff;padding:6px 16px;border-radius:999px;font-size:18px}
 .reading .db{cursor:pointer}
 </style>
+<style>
+#tip{border:0;padding:0;width:min(460px,94vw);border-radius:18px;background:var(--bg);color:var(--ink)}
+#tip::backdrop{background:#0a0f2bb3}
+.tip-h{background:var(--navy);color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:center}
+.tip-h img{width:48px;height:48px;border-radius:50%;box-shadow:0 0 0 2px #d9b55f}
+.tip-h h2{margin:0;font-size:24px}
+.tip-b{padding:12px 18px 6px;font-size:17px;line-height:1.7}
+.tip-b ol{margin:4px 0 10px;padding-inline-start:22px}
+.tip-b details{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:8px 0;background:var(--card)}
+.tip-b summary{cursor:pointer;font-weight:600}
+.tip-f{display:flex;flex-wrap:wrap;gap:8px;padding:8px 18px 16px;align-items:center}
+.tip-f button{min-height:44px;border-radius:12px;padding:0 18px;font-size:17px;cursor:pointer;border:1px solid var(--line);background:var(--card)}
+.tip-f #tip-install{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tip-f label{font-size:15px;color:var(--mute);display:flex;gap:6px;align-items:center}
+</style>
+<dialog id="tip">
+  <div class="tip-h"><img src="icons/icon-192.png" alt=""><div><h2>ثبّت «أُسَر» على جهازك</h2><div style="font-size:15px;color:#cfd5f3">ليفتح من الشاشة الرئيسية كأي تطبيق</div></div></div>
+  <div class="tip-b">
+    <p>نصيحة: أضف التطبيق إلى الشاشة الرئيسية في جوالك أو إلى سطح المكتب في حاسوبك، فيفتح بضغطة من أيقونته، في نافذة مستقلة بلا شريط المتصفح.</p>
+    <details id="tip-android"><summary>على جوال أندرويد (متصفح Chrome)</summary><ol><li>اضغط زر القائمة ⋮ أعلى المتصفح.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «تثبيت»، فتظهر أيقونة «أُسَر» على الشاشة.</li></ol></details>
+    <details id="tip-ios"><summary>على آيفون أو آيباد (متصفح Safari)</summary><ol><li>اضغط زر المشاركة ⬆︎ أسفل الشاشة.</li><li>مرّر القائمة واختر «إضافة إلى الشاشة الرئيسية».</li><li>اضغط «إضافة» أعلى الشاشة.</li></ol></details>
+    <details id="tip-desk"><summary>على الحاسوب (Chrome أو Edge)</summary><ol><li>اضغط أيقونة التثبيت ⊕ في طرف شريط العنوان، أو من القائمة ⋮ اختر «تثبيت أُسَر».</li><li>اضغط «تثبيت»، فيُضاف التطبيق إلى سطح المكتب وقائمة البرامج.</li></ol></details>
+  </div>
+  <div class="tip-f"><button id="tip-install" hidden>ثبّت الآن</button><button id="tip-close">فهمت</button><label><input type="checkbox" id="tip-never"> لا تُظهرها مرة أخرى</label></div>
+</dialog>
 <dialog id="dlg"><div class="dh"><div><h2 id="dt"></h2><p id="ds"></p></div><button class="x" id="dx" aria-label="إغلاق">×</button></div><div class="db" id="dbody"></div>
 <div class="rbar" id="rbar">
   <div class="rmain" id="rmain">
@@ -225,6 +252,20 @@ let D,S={},E=[],G=[],shown=60,dshown=40,dkind='';
 const chainHtml=c=>`<div class="chain">${c.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
 const VERD={tribe:['اختلاف في القبيلة','d'],branch:['اختلاف في الفخذ أو البطن','d'],agree:['اتفقت المصادر','k'],match:['وردت في أكثر من مصدر، وأحدها لا يذكر النسب','k'],maybe:['اختلاف محتمل: البلد مختلف داخل المنطقة، فقد تكونان أسرتين','d']};
 
+// ===== نصيحة التثبيت عند الفتح =====
+let deferredPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById('tip-install');if(b)b.hidden=false});
+(function(){const tip=document.getElementById('tip');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  let embedded=false;try{embedded=window.top!==window}catch(e){embedded=true}
+  let never=false;try{never=localStorage.getItem('osar-tip-never')==='1'}catch(e){}
+  if(standalone||embedded||never)return;
+  const ua=navigator.userAgent;const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const android=/Android/.test(ua);
+  document.getElementById(ios?'tip-ios':android?'tip-android':'tip-desk').open=true;
+  document.getElementById('tip-close').onclick=()=>{try{if(document.getElementById('tip-never').checked)localStorage.setItem('osar-tip-never','1')}catch(e){}tip.close()};
+  document.getElementById('tip-install').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();const r=await deferredPrompt.userChoice;deferredPrompt=null;if(r&&r.outcome==='accepted'){try{localStorage.setItem('osar-tip-never','1')}catch(e){}tip.close()}};
+  setTimeout(()=>{try{tip.showModal()}catch(e){}},700)})();
+if('serviceWorker' in navigator){try{if(window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$('#list').innerHTML='<div class="empty">تعذر تحميل البيانات.</div>'});
 
 function init(){
