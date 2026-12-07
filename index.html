@@ -131,7 +131,7 @@ main{max-width:1240px;margin:auto;padding:16px max(4vw,14px) 60px}
   <section id="v-bios" hidden>
     <div class="bar" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
       <input id="bq" type="search" placeholder="ابحث باسم الشخص أو الأسرة أو البلد…" autocomplete="off">
-      <select id="bs"><option value="">كل المصادر</option><option value="ulama">علماء نجد (البسام)</option><option value="buraydah">معجم أسر بريدة (العبودي)</option></select>
+      <select id="bs"><option value="">كل المصادر</option><option value="ulama">علماء نجد (البسام)</option><option value="buraydah">معجم أسر بريدة (العبودي)</option><option value="kz1">الكويت والزلفي (حمد الحمد)</option><option value="kz2">الزلفي والكويت (حمد الحمد)</option></select>
     </div>
     <div class="seg" id="bseg"></div>
     <p class="count" id="bcount"></p>
@@ -312,13 +312,14 @@ function renderBios(){const q=nrm($('#bq').value),s=$('#bs').value;
   $('#bseg').querySelectorAll('button').forEach(b=>b.onclick=()=>{bcat=b.dataset.c;bshown=60;renderBios()});
   const r=base.filter(b=>!bcat||b.cats.includes(bcat));
   $('#bcount').textContent=`${r.length.toLocaleString('ar-SA')} ترجمة`;
-  $('#blist').innerHTML=r.slice(0,bshown).map(b=>`<div class="bio ${b.cats.includes('نساء')?'w':''}" tabindex="0" data-b="${b.id}"><h3>${esc(b.name)}</h3><div class="d">${esc(b.dates||'')}${b.family?` · أسرة ${esc(b.family)}`:''}</div><div class="meta">${b.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}<span class="tag">${b.src==='ulama'?'البسام':'العبودي'} ${esc(b.page)}</span>${b.kind?`<span class="tag">${esc(b.kind)}</span>`:''}</div></div>`).join('')||'<div class="empty">لا نتائج.</div>';
+  $('#blist').innerHTML=r.slice(0,bshown).map(b=>`<div class="bio ${b.cats.includes('نساء')?'w':''}" tabindex="0" data-b="${b.id}"><h3>${esc(b.name)}</h3><div class="d">${esc(b.dates||'')}${b.family?` · أسرة ${esc(b.family)}`:''}</div><div class="meta">${b.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}<span class="tag">${BSRC[b.src][0]} ${esc(b.page)}</span>${b.kind?`<span class="tag">${esc(b.kind)}</span>`:''}</div></div>`).join('')||'<div class="empty">لا نتائج.</div>';
   $('#bmore').hidden=r.length<=bshown}
-function openB(id){const b=BIOS[id];$('#dt').textContent=b.name;$('#ds').textContent=[b.dates,b.family&&('أسرة '+b.family),(b.src==='ulama'?'علماء نجد للبسام ':'معجم أسر بريدة للعبودي ')+b.page].filter(Boolean).join(' · ');
+const BSRC={ulama:['البسام','علماء نجد للبسام','علماء نجد خلال ثمانية قرون للبسام'],buraydah:['العبودي','معجم أسر بريدة للعبودي','معجم أسر بريدة للعبودي'],kz1:['الكويت والزلفي','الكويت والزلفي لحمد الحمد','الكويت والزلفي: هجرات وعلاقات وأسر لحمد الحمد'],kz2:['الزلفي والكويت','الزلفي والكويت لحمد الحمد','الزلفي والكويت: روايات ووثائق وذاكرة زمن لحمد الحمد']};
+function openB(id){const b=BIOS[id];$('#dt').textContent=b.name;$('#ds').textContent=[b.dates,b.family&&('أسرة '+b.family),BSRC[b.src][1]+' ص'+b.page].filter(Boolean).join(' · ');
   const fk=b.fk&&G.find(g=>g.es.some(e=>keyOf(e.name)===b.fk));
   $('#dbody').innerHTML=`<div class="meta" style="margin-bottom:10px">${b.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}${fk?`<button class="fam-link" data-g="${fk.i}">بطاقة أسرة ${esc(fk.name)}</button>`:''}</div><div class="btext">${esc(b.text)}</div><p class="count">مقتطف من أول الترجمة كما في المصدر؛ والنص كاملًا في الصفحة المذكورة.</p>`;
   if(!$('#dlg').open)$('#dlg').showModal();
-  prepReader(b.name+(b.dates?' ('+b.dates+')':''),b.text+'\n\nالمصدر: '+(b.src==='ulama'?'علماء نجد خلال ثمانية قرون للبسام ':'معجم أسر بريدة للعبودي ')+b.page)}
+  prepReader(b.name+(b.dates?' ('+b.dates+')':''),b.text+'\n\nالمصدر: '+BSRC[b.src][2]+' ص'+b.page)}
 const keyOf=n=>{let s=nrm(n).replace(/[^\u0621-\u064A ]/g,'');if(s.startsWith('ال '))s=s.slice(3);if(s.startsWith('ابو '))s='ابا '+s.slice(4);if(s.startsWith('ال')&&s.length>4)s=s.slice(2);return s.replace(/ /g,'')};
 // ===== القراءة: تمرير تلقائي وسرعة ونسخ ومشاركة =====
 const SPEEDS=[8,12,16,22,30,40,52,66,84],AN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
