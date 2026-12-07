@@ -237,8 +237,8 @@ function init(){
   const nf=n=>n.toLocaleString('ar-SA');
   $('#stats').innerHTML=[[G.length,'أسرة'],[D.sources.length,'مصادر'],[G.filter(g=>g.v==='tribe'||g.v==='branch').length,'اختلافًا']].map(([n,l])=>`<div><b>${nf(n)}</b><span>${l}</span></div>`).join('');
   const cnt=(arr)=>{const m={};arr.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-  $('#ft').insertAdjacentHTML('beforeend',cnt(G.flatMap(g=>g.tribes)).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${nf(n)})</option>`).join(''));
-  $('#fp').insertAdjacentHTML('beforeend',cnt(G.flatMap(g=>g.places)).filter(x=>x[1]>2).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${nf(n)})</option>`).join(''));
+  $('#ft').insertAdjacentHTML('beforeend',cnt(G.flatMap(g=>g.tribes)).filter(x=>x[1]>=5).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${nf(n)})</option>`).join(''));
+  $('#fp').insertAdjacentHTML('beforeend',cnt(G.flatMap(g=>g.places)).filter(x=>x[1]>=4).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${nf(n)})</option>`).join(''));
   $('#fs').insertAdjacentHTML('beforeend',D.sources.map(s=>`<option value="${esc(s.id)}">${esc(s.short||s.title)}</option>`).join(''));
   ['q','ft','fp','fs'].forEach(i=>$('#'+i).addEventListener('input',()=>{shown=60;render()}));
   $('#more').onclick=()=>{shown+=60;render()};
@@ -339,7 +339,7 @@ function render(){const r=filt();$('#count').textContent=`${r.length.toLocaleStr
   $('#more').hidden=r.length<=shown}
 function renderTree(){const T={};
   G.forEach(g=>g.es.forEach(e=>{const c=e.chain;if(!c.length)return;const t=c.at(-1);(T[t]??={n:new Set(),b:{}}).n.add(g.i);if(c.length>1){const b=c.at(-2);(T[t].b[b]??=new Set()).add(g.i)}}));
-  $('#tree').innerHTML=Object.entries(T).sort((a,b)=>b[1].n.size-a[1].n.size).map(([t,o])=>`<div class="tr"><h3>${esc(t)}<small>${o.n.size.toLocaleString('ar-SA')} أسرة</small></h3><div class="br">${Object.entries(o.b).sort((a,b)=>b[1].size-a[1].size).map(([b,s])=>`<button data-br="${esc(b)}" data-t="${esc(t)}">${esc(b)}<i>${s.size}</i></button>`).join('')}</div></div>`).join('')}
+  $('#tree').innerHTML=Object.entries(T).filter(([t,o])=>o.n.size>=5).sort((a,b)=>b[1].n.size-a[1].n.size).map(([t,o])=>`<div class="tr"><h3>${esc(t)}<small>${o.n.size.toLocaleString('ar-SA')} أسرة</small></h3><div class="br">${Object.entries(o.b).sort((a,b)=>b[1].size-a[1].size).map(([b,s])=>`<button data-br="${esc(b)}" data-t="${esc(t)}">${esc(b)}<i>${s.size}</i></button>`).join('')}</div></div>`).join('')}
 function renderDiffs(){const all=G.filter(g=>g.v==='tribe'||g.v==='branch'||g.v==='maybe');const ag=G.filter(g=>g.v==='agree').length;
   const kinds=[['','الكل',all.length],['tribe','في القبيلة',all.filter(g=>g.v==='tribe').length],['branch','في الفخذ',all.filter(g=>g.v==='branch').length],['maybe','محتمل',all.filter(g=>g.v==='maybe').length]];
   $('#dseg').innerHTML=kinds.map(([k,l,n])=>`<button class="${k===dkind?'on':''}" data-k="${k}">${l} (${n.toLocaleString('ar-SA')})</button>`).join('')+`<span class="count">واتفقت المصادر في ${ag.toLocaleString('ar-SA')} أسرة</span>`;
